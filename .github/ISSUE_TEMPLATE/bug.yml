@@ -1,0 +1,23 @@
+name: Report a bug
+description: Something went wrong during setup or play.
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Leave out API keys, personal paths, private chats and character cards.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you try, what did you expect and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Include your operating system, agent and SillyTavern version if you know them. Was this the demo or your own story?
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: A short excerpt is enough. Check it for private information first.

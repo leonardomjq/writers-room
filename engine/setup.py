@@ -6,7 +6,7 @@ SillyTavern. No AI needed for any of it (a story of your own is built by the aut
 
 An agent can run it for you without questions: every answer has a flag (python3 engine/setup.py --help).
 """
-import argparse, glob, json, os, re, shutil, sys
+import argparse, base64, glob, json, os, re, shutil, sys, zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
@@ -14,6 +14,38 @@ import story
 
 ROOT = story.ROOT
 DEMO, DEMO_COPY = 'seventh-noon', 'play-seventh-noon'
+
+
+def read_card(path):
+    """Read a SillyTavern export without changing the original or starting setup."""
+    with open(path, 'rb') as f:
+        if f.read(8) != b'\x89PNG\r\n\x1a\n':
+            f.seek(0)
+            return json.load(f)
+        # Like SillyTavern, prefer the first ccv3 entry over the first chara entry.
+        entries = {}
+        while True:
+            header = f.read(8)
+            if len(header) != 8:
+                raise ValueError('incomplete PNG')
+            size, kind = int.from_bytes(header[:4], 'big'), header[4:]
+            if kind == b'IEND':
+                break
+            if kind != b'tEXt':
+                f.seek(size + 4, os.SEEK_CUR)
+                continue
+            if size > 16 * 1024 * 1024:
+                raise ValueError('PNG metadata too large, use a JSON export')
+            chunk = f.read(size)
+            if len(chunk) != size or f.read(4) != zlib.crc32(kind + chunk).to_bytes(4, 'big'):
+                raise ValueError('damaged PNG metadata')
+            key, _, value = chunk.partition(b'\0')
+            if key.lower() in (b'ccv3', b'chara'):
+                entries.setdefault(key.lower(), value)
+        if not entries:
+            raise ValueError('no character data in this image, export the card from SillyTavern')
+        encoded = entries[b'ccv3'] if b'ccv3' in entries else entries[b'chara']
+        return json.loads(base64.b64decode(b''.join(encoded.split()), validate=True))
 
 
 def ask(args, text, default=''):
@@ -145,6 +177,7 @@ def link_extension(user_dir):
 
 def main():
     ap = argparse.ArgumentParser(description='First run of writers-room.')
+    ap.add_argument('--read-card', metavar='FILE', help='print story material from a PNG card or JSON export and exit')
     ap.add_argument('--author', choices=('codex', 'claude', 'openai'))
     ap.add_argument('--writer', choices=('codex', 'claude', 'openai'))
     ap.add_argument('--reader', choices=('codex', 'claude', 'openai'))
@@ -161,6 +194,15 @@ def main():
     ap.add_argument('--no-test', action='store_true', help='do not test the models')
     ap.add_argument('--yes', action='store_true', help='ask nothing; take the defaults')
     args = ap.parse_args()
+    if args.read_card is not None:
+        try:
+            data = read_card(os.path.expanduser(args.read_card))
+            if not isinstance(data, dict) or not data:
+                raise ValueError('expected a card or lorebook object')
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+        except (ValueError, OSError, RecursionError) as e:
+            raise SystemExit(f'Could not read {args.read_card}: {e}')
+        return
 
     if os.path.exists(story.CONFIG) and not args.yes and sys.stdin.isatty():
         if ask(args, 'config.toml exists. Replace it? (y/n)', 'n').lower() != 'y':

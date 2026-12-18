@@ -8,7 +8,8 @@ action (pick, Continue, typed move, note, Private, Redo, Back), that Back restor
 size, a plain model's sections, taste, the card's mark, and that the author's write commands stay inside the story.
 tests/room.py runs the whole room against a scripted model.
 """
-import contextlib, io, os, shutil, sys, tempfile
+import base64, contextlib, io, json, os, shutil, sys, tempfile, zlib
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmp = tempfile.mkdtemp()
@@ -19,7 +20,6 @@ sys.path.insert(0, os.path.join(tmp, 'engine'))
 sys.dont_write_bytecode = True
 import story, serve, run, tells, author, play
 import setup
-from unittest.mock import patch
 
 results = []
 
@@ -29,6 +29,33 @@ def check(name, got, want):
     results.append(good)
     print(('PASS  ' if good else 'FAIL  ') + name + ('' if good else f'   got {got}'))
 
+
+def png_chunk(kind, data):
+    return len(data).to_bytes(4, 'big') + kind + data + zlib.crc32(kind + data).to_bytes(4, 'big')
+
+
+portrait = os.path.join(tmp, 'character.png')
+header = b'\x89PNG\r\n\x1a\n'
+end = png_chunk(b'IEND', b'')
+v2 = png_chunk(b'tEXt', b'chara\0' + base64.b64encode(b'{"name":"old"}'))
+v3 = png_chunk(b'tEXt', b'ccv3\0' + base64.b64encode('{"data":{"name":"Inês"}}'.encode()))
+for chunks, name in [(v2, 'old'), (v2 + v3, 'Inês'), (v3 + v2, 'Inês')]:
+    with open(portrait, 'wb') as f:
+        f.write(header + chunks + end)
+    data = setup.read_card(portrait)
+    check('PNG card reads ' + name, data.get('data', data), {'name': name})
+with open(portrait, 'wb') as f:
+    f.write(header + end)
+try:
+    setup.read_card(portrait)
+    rejected = False
+except ValueError as e:
+    rejected = 'no character data' in str(e)
+check('a plain portrait is not a character card', {'rejected': rejected}, {'rejected': True})
+book = {'entries': {'0': {'content': 'The gate closes at noon.'}}}
+with open(tmp + '/book.json', 'w') as f:
+    json.dump(book, f)
+check('JSON lorebook keeps its entries', setup.read_card(tmp + '/book.json'), book)
 
 user = os.path.join(tmp, 'SillyTavern', 'data', 'default-user')
 os.makedirs(os.path.join(user, 'characters'))
