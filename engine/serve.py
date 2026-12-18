@@ -237,7 +237,6 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self.send_json(400, {'error': {'message': 'bad JSON'}})
             return
-        story.write_json(story.run_path('last-request.json'), req)    # for troubleshooting what the frontend sends
         names = [n for n in (req.get('user_name'), req.get('char_name')) if n]
         msgs = [{'role': m['role'], 'text': strip_name(text_of(m), names)} for m in req.get('messages', [])
                 if m.get('role') in ('user', 'assistant')]

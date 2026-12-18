@@ -6,7 +6,7 @@ SillyTavern. No AI needed for any of it (a story of your own is built by the aut
 
 An agent can run it for you without questions: every answer has a flag (python3 engine/setup.py --help).
 """
-import argparse, glob, json, os, re, shutil, subprocess, sys
+import argparse, glob, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
@@ -38,14 +38,14 @@ def choose_providers(args):
     usable = have + (['openai'] if openai['base_url'] and openai['model'] and args.author == 'openai' else [])
     if not usable:
         raise SystemExit('The room needs Codex or Claude Code, and neither is installed. Install one, sign in with your '
-                         'plan, and run this again. To try a plain model instead (experimental), see the README.')
+                         'plan, and run this again. To try a plain model instead (experimental), see AGENTS.md.')
     writer = args.writer or usable[0]
     others = [u for u in usable if u != writer]
     reader = args.reader or (others[0] if others else writer)
     agents = [a for a in ('codex', 'claude') if a in have]
     author = args.author or agents[0]
     if 'openai' in (author, writer, reader):
-        print('Note: running the room on a plain model is experimental and unproven. See the README.')
+        print('Note: running the room on a plain model is experimental and unproven. See AGENTS.md.')
     return author, writer, reader, openai
 
 
@@ -88,7 +88,7 @@ def make_player(novels, english):
     """Your own copy of the reader's profile (never in git), changed only where your answers change it."""
     text = story.read(story.player_path())
     if novels:
-        text = re.sub(r'(?s)Novels they love:.*?(?=\n\n|\Z)', f'Novels they love: {novels}', text, count=1)
+        text = re.sub(r'(?s)Novels they love:.*?(?=\n\n|\Z)', lambda _: f'Novels they love: {novels}', text, count=1)
     if english == 'first':
         text = re.sub(r'(?s)\s*English may be their second language,\s*so they want the most common words and no idioms; '
                       r'a rare word or an idiom pulls them out\.', ' They want plain, clear English.', text, count=1)
@@ -105,7 +105,8 @@ def user_dirs(path):
     path = os.path.abspath(os.path.expanduser(path))
     if is_user_dir(path) and os.path.basename(os.path.dirname(path)) == 'data':
         return [path]
-    found = sorted(p for p in glob.glob(os.path.join(path, 'data', '*')) if is_user_dir(p))
+    data = path if os.path.basename(path) == 'data' else os.path.join(path, 'data')
+    found = sorted(p for p in glob.glob(os.path.join(data, '*')) if is_user_dir(p))
     preferred = [p for p in found if os.path.basename(p) == 'default-user']
     return preferred + [p for p in found if p not in preferred] or ([path] if is_user_dir(path) else [])
 
@@ -173,21 +174,27 @@ def main():
         raise SystemExit(f'No story {story_id} yet. Run this with the demo, then open your agent here and say "new story".')
     live = story_id if which == 'demo' or os.path.isdir(f'{ROOT}/stories/{story_id}') else DEMO
     claude_model = 'opus'
-    write_config(author, writer, reader, openai, live, user_dir, args.port)
-
     if not args.no_test:
+        import run
+        probe = {'codex': {'model': ''}, 'claude': {'model': claude_model}, 'openai': openai}
         for who in sorted({author, writer, reader}):
-            r = subprocess.run([sys.executable, 'engine/run.py', 'test', who], cwd=ROOT, capture_output=True, text=True)
-            said = (r.stdout + r.stderr).strip()
-            if who == 'claude' and 'OK' not in said.split('(')[0]:       # a plan without Opus still has Sonnet
+            if run.test_provider(probe, who):
+                continue
+            if who == 'claude':
                 claude_model = 'sonnet'
-                write_config(author, writer, reader, openai, live, user_dir, args.port, claude_model)
-                r = subprocess.run([sys.executable, 'engine/run.py', 'test', who], cwd=ROOT, capture_output=True, text=True)
-                said = (r.stdout + r.stderr).strip()
-            print(said)
-            if 'OK' not in said.split('(')[0]:
-                raise SystemExit(f'{who} did not answer: fix that, then run this again.')
+                probe['claude']['model'] = claude_model
+                if run.test_provider(probe, who):
+                    continue
+            raise SystemExit(f'{who} did not answer: fix that, then run this again.')
 
+    if user_dir:
+        try:
+            print(f'SillyTavern: extension installed in {link_extension(user_dir)}')
+        except OSError as e:                     # an agent's sandbox may not write outside this folder
+            raise SystemExit(f'Could not install the extension into SillyTavern ({e.strerror}). Run setup again where it may '
+                             f'write to {user_dir}, or link extension/ there by hand.')
+
+    write_config(author, writer, reader, openai, live, user_dir, args.port)
     novels = args.novels if args.novels is not None else ask(args, 'Which novels or kinds of stories do you love?')
     english = args.english or ask(args, 'Is English your first language? (first/second)', 'second')
     make_player(novels, 'first' if english.lower().startswith(('f', 'y')) else 'second')
@@ -206,18 +213,12 @@ def main():
         play.create_story(story.config(), premise)
 
     print()
-    if user_dir:
-        try:
-            print(f'SillyTavern: extension installed in {link_extension(user_dir)}')
-        except OSError as e:                     # an agent's sandbox may not write outside this folder
-            print(f'Could not install the extension into SillyTavern ({e.strerror}). Run setup again where it may '
-                  f'write to {user_dir}, or link extension/ there by hand.')
     story.publish()
     print('Done. For Private scenes, keep your own model as a connection profile in SillyTavern. '
           'For a story of your own, open your agent here and say "new story". Two things left:')
     print('  1. Start the room, and leave it running while you play:  python3 engine/play.py')
     print('  2. Refresh SillyTavern and follow what it offers. It connects and opens the story in one tap.' if user_dir
-          else '  2. In SillyTavern: follow the README, Setup by hand.')
+          else '  2. In SillyTavern: see Setup by hand in AGENTS.md.')
 
 
 if __name__ == '__main__':

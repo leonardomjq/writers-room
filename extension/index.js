@@ -408,7 +408,7 @@ async function connect() {
         toastr.success("Connected. Keep python3 engine/play.py running while you play.");
     } catch (err) {
         console.error('[writers-room] connect failed', err);
-        toastr.error('Could not connect automatically. See Setup by hand in the README.');
+        toastr.error('Could not connect automatically. See Setup by hand in AGENTS.md.');
     }
     render();
 }

@@ -835,19 +835,25 @@ def flag(args, name):
     return args[i + 1] if i + 1 < len(args) else ''
 
 
+def test_provider(cfg, name):
+    cfg = dict(cfg)
+    cfg['roles'] = {'writer': name}
+    text, who = providers.call('writer', 'Reply with exactly one word: READY', 'low', cfg, 'test')
+    ok = not text.startswith('ERROR') and text.strip().upper().rstrip('.!') == 'READY'
+    print(f'{who}: ' + ('OK' if ok else 'FAILED') + f' ({text.strip()[:300]})')
+    if not ok and name == 'codex' and not providers.codex_login_file():
+        print('No Codex login file was found (~/.codex/auth.json). The engine needs Codex to keep its login in a '
+              'file: set cli_auth_credentials_store = "file" in ~/.codex/config.toml, then run `codex login`.')
+    return ok
+
+
 def main(args):
     if not args:
         raise SystemExit(__doc__)
     cmd = args[0]
     if cmd == 'test' and len(args) == 2:
-        cfg = story.config()
-        cfg['roles'] = {'writer': args[1]}
-        text, who = providers.call('writer', 'Reply with exactly one word: READY', 'low', cfg, 'test')
-        ok = not text.startswith('ERROR') and 'READY' in text.upper()
-        print(f'{who}: ' + ('OK' if ok else 'FAILED') + f' ({text.strip()[:300]})')
-        if not ok and args[1] == 'codex' and not providers.codex_login_file():
-            print('No Codex login file was found (~/.codex/auth.json). The engine needs Codex to keep its login in a '
-                  'file: set cli_auth_credentials_store = "file" in ~/.codex/config.toml, then run `codex login`.')
+        if not test_provider(story.config(), args[1]):
+            raise SystemExit(1)
     elif cmd == 'status':
         status()
     elif cmd == 'pack':

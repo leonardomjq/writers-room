@@ -18,6 +18,8 @@ shutil.copy(os.path.join(ROOT, 'config.example.toml'), os.path.join(tmp, 'config
 sys.path.insert(0, os.path.join(tmp, 'engine'))
 sys.dont_write_bytecode = True
 import story, serve, run, tells, author, play
+import setup
+from unittest.mock import patch
 
 results = []
 
@@ -27,6 +29,25 @@ def check(name, got, want):
     results.append(good)
     print(('PASS  ' if good else 'FAIL  ') + name + ('' if good else f'   got {got}'))
 
+
+user = os.path.join(tmp, 'SillyTavern', 'data', 'default-user')
+os.makedirs(os.path.join(user, 'characters'))
+check('install, data and user paths find the same SillyTavern account',
+      {'found': all(setup.user_dirs(p) == [user] for p in (user, os.path.dirname(user), tmp + '/SillyTavern'))},
+      {'found': True})
+original = story.read(story.CONFIG)
+with patch.object(sys, 'argv', ['setup.py', '--yes', '--sillytavern', user]), \
+        patch.object(setup.shutil, 'which', return_value='installed'), \
+        patch.object(run.providers, 'call', return_value=('NOT READY', 'codex')), \
+        contextlib.redirect_stdout(io.StringIO()):
+    try:
+        setup.main()
+        failed = False
+    except SystemExit as exc:
+        failed = 'did not answer' in str(exc)
+check('a failed provider check preserves the existing config and skips installation',
+      {'failed': failed, 'saved': story.read(story.CONFIG) == original, 'installed': os.path.exists(user + '/extensions')},
+      {'failed': True, 'saved': True, 'installed': False})
 
 sdir = story.story_dir()
 ch1 = story.read(f'{sdir}/chapters/ch01.md')
