@@ -68,9 +68,10 @@ Now you know which way she went. They don’t.
 Open [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or [Codex](https://github.com/openai/codex) on the computer where you run SillyTavern. Paste this into the chat.
 
 ```text
-Clone leonardomjq/writers-room
-from GitHub. Follow AGENTS.md to
-set it up for me in SillyTavern.
+Clone this GitHub repo:
+leonardomjq/writers-room
+Use AGENTS.md to set it up
+for me in SillyTavern.
 ```
 
 **Tell your agent what you like to read.** Pick the demo or bring [your own story](#bring-your-own-story). Your agent checks what’s installed, sets up the extension and starts the room. It may ask for permission to install missing software.
