@@ -18,11 +18,13 @@
   <a href="#how-it-works">How&nbsp;it&nbsp;works</a>
 </p>
 
-Give Claude Code or Codex a character card, a lorebook or a premise. Tell it who you want to be and what you like to read. Your first chapter opens in SillyTavern.
+I wanted that “one more chapter” feeling I get from reading web novels in bed. I also wanted to be the one who gets to say, *Hang on. Before I take that deal, I want to know what she’s getting out of it.*
 
-I wanted the same “one more chapter” feeling I get from my favorite web novels. So your character handles the little things, and you can read for a while. The story pauses for big decisions, like who to trust or what to risk. You can also step in between chapters with a move of your own.
+Start with a character card, a lorebook or an idea. Tell Claude Code or Codex who you want to be and what you like to read. Your first chapter opens in SillyTavern.
 
-Before you get a chapter, a fresh AI session reads it from your side of the story. *Why would she tell me that? Didn’t we just have this conversation?* The writer can fix just those passages and leave the rest alone.
+Your character handles the little things. You can keep reading until the story stops for a big decision, or step in between chapters and type whatever you want to do.
+
+Before you see a chapter, a fresh AI session reads it with the same questions you might have. *Why would she trust me already? Didn’t we just have this conversation?* The writer can fix those passages and leave the rest alone.
 
 ## Read a little first
 
@@ -40,9 +42,11 @@ A few paragraphs in, Kit is looking for someone to rob. This passage comes strai
 
 ## Try it
 
-You only need one subscription. The demo’s first chapter is ready to read. New chapters take about **five minutes** each, and the room can write ahead while you read.
+The demo’s first chapter is ready to read. New chapters take about **five minutes** each, and the room can write ahead while you read.
 
-Open [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or [Codex](https://github.com/openai/codex) on the computer where you run SillyTavern. Paste this into the chat.
+**Open [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or [Codex](https://github.com/openai/codex)** on the computer where you use SillyTavern. Either one can do the whole job. You only need one subscription.
+
+Paste this into the chat. Your agent will download the project and run the setup commands for you.
 
 ```text
 Clone this GitHub repo:
@@ -51,11 +55,11 @@ Use AGENTS.md to set it up
 for me in SillyTavern.
 ```
 
-**Tell your agent what you like to read.** Start with [the demo](#a-choice-from-the-demo) or bring [your own story](#bring-your-own-story). Your agent checks what’s installed, sets up the extension and starts the room. It may ask for permission to install missing software.
+**Pick a story.** When your agent asks, tell it what you like to read and choose [the demo](#a-choice-from-the-demo) or [your own story](#bring-your-own-story). Your agent checks what’s installed, sets up the extension and starts the room. It may ask for permission to install missing software.
 
-**Refresh SillyTavern** and accept the offer to connect. Once the story opens, you can close the setup chat. Use the **Play** bar to keep reading or make a move.
+**When it’s ready, refresh SillyTavern** and accept the offer to connect. Once the story opens, you can close the setup chat. Use the **Play** bar to keep reading or make a move.
 
-**Next time**, open your agent in the project folder and say **play**. Say **stop** to shut down the room.
+**Next time**, open the writers-room folder in Claude Code or Codex and say **play**. Say **stop** to shut it down.
 
 <details>
 <summary>What do I need on my computer?</summary>
@@ -66,7 +70,7 @@ for me in SillyTavern.
 
 </details>
 
-[Manual connection](AGENTS.md#setup-by-hand-setup-could-not-find-sillytavern) · [Phone setup](AGENTS.md#my-phone) · [Troubleshooting](AGENTS.md#somethings-wrong) · [Update](AGENTS.md#update) · [Uninstall](AGENTS.md#remove-it)
+If you get stuck, tell your agent what you see. You can also ask it to [set up your phone](AGENTS.md#my-phone), [update writers-room](AGENTS.md#update) or [remove it](AGENTS.md#remove-it).
 
 ## Bring your own story
 
@@ -82,13 +86,13 @@ You can change your mind mid-story. Use **Note** to say “I don’t buy how qui
 
 ## How it works
 
-Claude Code or Codex can do every job in the room. If you have both, you can split the work. For *The Wrong Pocket*, Claude wrote and Codex read the draft.
+I tried putting every chapter through a narrator, a translator, an editor and a reader. Each pass took a little more of the voice out of it. I liked the writing much better when I let one [writer](briefs/writer.md) handle the prose and make its own edits.
 
-**The [author](briefs/author-plan.md) plans ahead.** It keeps a private record of what happened, who knows what and what people want. Someone you meant to recruit can join somebody else while you’re away. Your move changes the plan.
+The part I still wanted help with was figuring out *what needed fixing*.
 
-**One [writer](briefs/writer.md) handles the prose.** The writer gets your reading preferences, the cast and a plan for this chapter. That same writer revises the chapter so the book keeps its voice.
+Say someone you just met trusts you with a secret. The [author](briefs/author-plan.md) has already planned a few chapters ahead and knows she’s setting you up. But if the chapter gives you no reason to suspect anything, it might just feel like she trusts you way too easily.
 
-**The [reader](briefs/reader.md) gets the draft without the author’s plans.** It looks for places where the dialogue rings false, someone knows too much or the story makes a big decision for you. It also flags scenes that repeat an earlier chapter.
+So the [reader](briefs/reader.md) gets the chapter without the author’s plans. It sees the story so far and your reading preferences. It can flag a conversation that makes perfect sense to the author and none to you.
 
 In the demo, Ava can see living things as points of light across a river. Here’s what Claude caught while reading its own draft in a fresh session.
 
@@ -98,7 +102,9 @@ In the demo, Ava can see living things as points of light across a river. Here�
 
 Ava could see the people. How could she see the cart?
 
-Once the writer has made the edits, the author checks the chapter against the story record and saves what changed.
+The writer edits the lines that need work. The author checks the result against the story so far and adjusts the plan around your move. Other people have plans too. Someone you meant to recruit can join somebody else before you get there.
+
+Claude Code or Codex can do all three jobs. If you have both, you can split them. For *The Wrong Pocket*, Claude wrote and Codex read the draft.
 
 [More edits from that chapter](examples/what-the-room-catches.md) · [Why the room works this way](GUIDE.md)
 
@@ -145,7 +151,8 @@ Your story files live on your computer. Your providers receive prompts containin
 
 [Writing and editing briefs](briefs/) · [Phone screenshots](docs/phone.png)
 
-## Development
+<details>
+<summary>For developers · Run the offline checks</summary>
 
 The [engine](engine/) requires Python 3.11+ and uses only the standard library. The [extension](extension/) runs inside SillyTavern. Run the offline checks from the repo root in a regular terminal outside your agent’s sandbox.
 
@@ -156,6 +163,8 @@ python3 tests/room.py
 
 The first suite checks setup and story state. The second starts a temporary room and exercises it against a scripted model on localhost.
 
-[Report a bug](https://github.com/leonardomjq/writers-room/issues/new?template=bug.yml) · [MIT license](LICENSE)
+</details>
+
+[Manual connection](AGENTS.md#setup-by-hand-setup-could-not-find-sillytavern) · [Troubleshooting](AGENTS.md#somethings-wrong) · [Report a bug](https://github.com/leonardomjq/writers-room/issues/new?template=bug.yml) · [MIT license](LICENSE)
 
 Cover adapted from *Interlude* by Ross Tran (RossDraws). If you like the illustration, check out his art book [*Symphony*](https://rossdraws.com/collections/symphony). The MIT license excludes the artwork.
