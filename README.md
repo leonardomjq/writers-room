@@ -72,6 +72,14 @@ for me in SillyTavern.
 
 If you get stuck, tell your agent what you see. You can also ask it to [set up your phone](AGENTS.md#my-phone), [update writers-room](AGENTS.md#update) or [remove it](AGENTS.md#remove-it).
 
+### Can I use my own model?
+
+For a **Private** scene, you can switch to a model you already use in SillyTavern. When you return, it summarizes the scene for the author.
+
+Running **the whole story** through OpenRouter or a local model is experimental. I’ve used Claude Code and Codex for that, and either works on its own. I haven’t played through a story using only OpenRouter or a local model.
+
+If you want to try it, use a strong model with a context window of at least 40,000 tokens. See the [experimental setup instructions](AGENTS.md#the-plain-model-experiment).
+
 ## Bring your own story
 
 Give your agent a **character card** (PNG or JSON), a **lorebook** (JSON) or a couple of sentences. Tell it who you want to play. Here’s one way to start with a favorite card.
@@ -106,7 +114,7 @@ The writer edits the lines that need work. The author checks the result against 
 
 Claude Code or Codex can do all three jobs. If you have both, you can split them. For *The Wrong Pocket*, Claude wrote and Codex read the draft.
 
-[More edits from that chapter](examples/what-the-room-catches.md) · [Why the room works this way](GUIDE.md)
+[More edits from the demo](examples/what-the-room-catches.md) · [Why the room works this way](GUIDE.md)
 
 ## A choice from the demo
 
