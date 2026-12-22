@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>A <a href="https://github.com/SillyTavern/SillyTavern">SillyTavern</a> extension for playing a web novel as the main character.</strong><br>
-  You make the big decisions. An AI writers’ room plans, writes and edits each chapter.
+  Play a chapter at a time, or take over a conversation and choose every word you say.
 </p>
 
 <p align="center">
@@ -18,31 +18,15 @@
   <a href="#how-it-works">How&nbsp;it&nbsp;works</a>
 </p>
 
-I wanted that “one more chapter” feeling I get from reading web novels in bed. I also wanted to be the one who gets to say, *Hang on. Before I take that deal, I want to know what she’s getting out of it.*
+Start with a character card, a lorebook or an idea. Tell Claude Code or Codex who you want to play. The story opens in SillyTavern.
 
-Start with a character card, a lorebook or an idea. Tell Claude Code or Codex who you want to be and what you like to read. Your first chapter opens in SillyTavern.
+Say someone offers you a deal. You can accept, walk away or type your own move. If you want to find out what she’s getting out of it first, tap [**Private**](#can-i-use-my-own-model) and talk to her yourself, one message at a time. When you return, the next chapter can pick up from what you said.
 
-Your character handles the little things. You can keep reading until the story stops for a big decision, or step in between chapters and type whatever you want to do.
-
-Before you see a chapter, a fresh AI session reads it with the same questions you might have. *Why would she trust me already? Didn’t we just have this conversation?* The writer can fix those passages and leave the rest alone.
-
-## Read a little first
-
-Here’s the entire premise behind *The Wrong Pocket*.
-
-> a city where memories are sold as currency, and I'm a new thief who can steal them
-
-A few paragraphs in, Kit is looking for someone to rob. This passage comes straight from the finished chapter, with no edits by hand.
-
-> He was looking for a mind with one thing in it.
->
-> That was the trick he had worked out in nine days. The gift took whatever sat nearest the top, and he could not choose. So he chose the person instead. A man laughing with friends had a hundred small things near the top. A man chewing on one problem had only the problem.
-
-[Read the full chapter](examples/small-change-ch01-claude.md) · [Try it with your own story](#bring-your-own-story)
+While you play, the author keeps track of what everyone else is doing. A [fresh AI reader](#how-it-works) checks each chapter without seeing the plan, so it can catch things like *Why does she trust me already?* before you ever see the draft.
 
 ## Try it
 
-The demo’s first chapter is ready to read. New chapters take about **five minutes** each, and the room can write ahead while you read.
+The demo’s first chapter is ready to read. New chapters take a few minutes, depending on your setup. The room can write ahead while you read.
 
 **Open [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or [Codex](https://github.com/openai/codex)** on the computer where you use SillyTavern. Either one can do the whole job. You only need one subscription.
 
@@ -59,7 +43,11 @@ for me in SillyTavern.
 
 **When it’s ready, refresh SillyTavern** and accept the offer to connect. Once the story opens, you can close the setup chat. Use the **Play** bar to keep reading or make a move.
 
+On your phone, you can send a move and lock the screen. Keep the computer running SillyTavern and writers-room awake. [How that works](GUIDE.md#send-and-leave)
+
 **Next time**, open the writers-room folder in Claude Code or Codex and say **play**. Say **stop** to shut it down.
+
+If you enjoy playing, I’d appreciate a star on [GitHub](https://github.com/leonardomjq/writers-room).
 
 <details>
 <summary>What do I need on my computer?</summary>
@@ -74,7 +62,9 @@ If you get stuck, tell your agent what you see. You can also ask it to [set up y
 
 ### Can I use my own model?
 
-For a **Private** scene, you can switch to a model you already use in SillyTavern. When you return, it summarizes the scene for the author.
+For one scene, yes. Save your model as a connection profile in SillyTavern’s **API Connections**. If you have several, choose one under **Extensions → writers-room → Private plays on**.
+
+Tap **Private** after a chapter. You write your character’s lines and actions. The model plays everyone else. Tap **Back to the story** when you’re done. The extension asks that model for a short summary to pass to the author. “Private” refers to the switch away from the author. Your chosen provider sees the scene.
 
 Running **the whole story** through OpenRouter or a local model is experimental. I’ve used Claude Code and Codex for that, and either works on its own. I haven’t played through a story using only OpenRouter or a local model.
 
@@ -96,7 +86,7 @@ You can change your mind mid-story. Use **Note** to say “I don’t buy how qui
 
 I tried putting every chapter through a narrator, a translator, an editor and a reader. Each pass took a little more of the voice out of it. I liked the writing much better when I let one [writer](briefs/writer.md) handle the prose and make its own edits.
 
-The part I still wanted help with was figuring out *what needed fixing*.
+A [second author](briefs/second-author.md) reviews the plan for upcoming chapters. Did the plan give away a choice you should get to make? Is everyone going along with you a little too easily?
 
 Say someone you just met trusts you with a secret. The [author](briefs/author-plan.md) has already planned a few chapters ahead and knows she’s setting you up. But if the chapter gives you no reason to suspect anything, it might just feel like she trusts you way too easily.
 
@@ -115,6 +105,20 @@ The writer edits the lines that need work. The author checks the result against 
 Claude Code or Codex can do all three jobs. If you have both, you can split them. For *The Wrong Pocket*, Claude wrote and Codex read the draft.
 
 [More edits from the demo](examples/what-the-room-catches.md) · [Why the room works this way](GUIDE.md)
+
+## A story from one sentence
+
+Here’s the entire premise behind *The Wrong Pocket*.
+
+> a city where memories are sold as currency, and I'm a new thief who can steal them
+
+A few paragraphs in, Kit is looking for someone to rob. This passage comes straight from the finished chapter, with no edits by hand.
+
+> He was looking for a mind with one thing in it.
+>
+> That was the trick he had worked out in nine days. The gift took whatever sat nearest the top, and he could not choose. So he chose the person instead. A man laughing with friends had a hundred small things near the top. A man chewing on one problem had only the problem.
+
+[Read the full chapter](examples/small-change-ch01-claude.md) · [Try it with your own story](#bring-your-own-story)
 
 ## A choice from the demo
 
@@ -149,9 +153,7 @@ Now you know which way she went. They don’t.
 
 **Continue** opens the next chapter. If you type a move instead, the room discards any chapter it wrote ahead and restores the story to the point where you intervened.
 
-**Back** lets you undo a chapter you’ve already read.
-
-**Private** switches to a SillyTavern connection profile of your choice for a scene. When you return, that model summarizes what happened for the author.
+**Back** undoes the last chapter and restores the story to that point. You can try a different move without the characters remembering the first one.
 
 ## Privacy and usage
 
